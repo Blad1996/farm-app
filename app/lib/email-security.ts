@@ -23,6 +23,6 @@ export function farmReminderMessage(alerts: { kind: string; name: string; due_on
   // Deliberately select only the fields authorized by the user. No amounts,
   // stock balances, notes, company details or credentials enter the message.
   const clean = (value: string) => value.replace(/[\r\n]/g, ' ').slice(0, 120);
-  return { subject: 'Agro Inventory — farm reminders', text: ['Your farm reminders', '', ...alerts.map(alert =>
-    `- ${alert.overdue ? 'OVERDUE' : 'DUE SOON'} | ${clean(alert.kind)} | ${clean(alert.name)} | ${clean(alert.due_on)}`), '', 'Open Agro Inventory to review your reminders.'].join('\n') };
+  return { subject: 'Acrevo — farm reminders', text: ['Your farm reminders', '', ...alerts.map(alert =>
+    `- ${alert.overdue ? 'OVERDUE' : 'DUE SOON'} | ${clean(alert.kind)} | ${clean(alert.name)} | ${clean(alert.due_on)}`), '', 'Open Acrevo to review your reminders.'].join('\n') };
 }

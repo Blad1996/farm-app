@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { Leaf, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
+import AcrevoBrand from './acrevo-brand';
 import { supabase } from './supabase';
 import { prepareProductPhoto } from './product-photos';
 import { useAppearance } from './appearance-provider';
-import { appearanceVariables, defaultAppearance, fontFamilies, normalizeAppearance, resolveTheme, safeHex, type CompanyAppearance } from './appearance-values';
+import { appearanceVariables, contrastText, defaultAppearance, fontFamilies, normalizeAppearance, resolveTheme, safeHex, type CompanyAppearance } from './appearance-values';
 
 const bucket = 'company-logos';
 export function useCompanyAppearance(companyId: string | null) {
@@ -57,7 +58,8 @@ export function ThemeToggle() {
 }
 export function CompanyBrand({ controller, companyName }: { controller: AppearanceController; companyName: string }) {
   const settings = controller.saved;
-  return <div className="brand"><div className={controller.logoUrl ? 'brand-mark company-logo-mark' : 'brand-mark'}>{controller.logoUrl ? <img key={controller.logoUrl} className="company-logo" src={controller.logoUrl} alt={`${settings.brand_name || companyName} logo`} onError={event => { event.currentTarget.hidden = true; }} /> : <Leaf size={23} />}</div>
+  if (!settings.brand_name && !settings.logo_path) return <AcrevoBrand tone={contrastText(settings.sidebar_color) === '#ffffff' ? 'dark' : 'light'} />;
+  return <div className="brand"><div className="brand-mark company-logo-mark">{controller.logoUrl ? <img key={controller.logoUrl} className="company-logo" src={controller.logoUrl} alt={`${settings.brand_name || companyName} logo`} onError={event => { event.currentTarget.src = '/brand/acrevo-mark.svg'; }} /> : <img className="company-logo" src="/brand/acrevo-mark.svg" width={32} height={32} alt="Acrevo" />}</div>
     <span className="brand-title">{settings.brand_name || companyName || 'Inventory'}<span className="brand-sub">{settings.tagline}</span></span></div>;
 }
 
@@ -115,7 +117,7 @@ export default function CompanyAppearanceSettings({ companyId, companyName, cont
     {error && <p className="error" role="alert">{error}</p>}{notice && <p className="notice" role="status">{notice}</p>}
     {controller.available && <div className="appearance-grid"><div>
       <section className="panel appearance-card"><h2>Company logo</h2><p>Shown in the workspace sidebar. Existing products and records are unaffected.</p>
-        {(preview || controller.logoUrl) && <img className="appearance-logo-preview" src={preview || controller.logoUrl} alt="Company logo preview" />}
+        <img className="appearance-logo-preview" src={preview || controller.logoUrl || '/brand/acrevo-logo-horizontal.svg'} alt="Company logo preview" />
         {controller.canManage && <><label className="field"><span>Logo image</span><input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async event => {
           const file = event.currentTarget.files?.[0], token = ++uploadSequence.current;
           setLogoBlob(null); setPreview(''); setError(''); setReading(false); if (!file) return;
@@ -131,16 +133,16 @@ export default function CompanyAppearanceSettings({ companyId, companyName, cont
         <label className="field"><span>Company display name</span><input value={draft.brand_name} placeholder={companyName} maxLength={100} onChange={event => setDraft({ ...draft, brand_name: event.target.value })} /></label>
         <label className="field"><span>Tagline</span><input value={draft.tagline} maxLength={80} onChange={event => setDraft({ ...draft, tagline: event.target.value })} /></label>
         {colors.map(([key, title]) => <label className="field" key={key}><span>{title}</span><span className="color-field"><input type="color" aria-label={`${title} picker`} value={safeHex(draft[key], defaultAppearance[key])} onChange={event => setDraft({ ...draft, [key]: event.target.value })} /><input aria-label={`${title} hex code`} value={draft[key]} pattern="#[0-9a-fA-F]{6}" maxLength={7} required onChange={event => setDraft({ ...draft, [key]: event.target.value })} /></span></label>)}
-        <div className="form-grid"><label className="field"><span>Font family</span><select value={draft.font_family} onChange={event => setDraft({ ...draft, font_family: event.target.value })}>{Object.keys(fontFamilies).map(value => <option key={value} value={value}>{value === 'system' ? 'System font' : value === 'trebuchet' ? 'Trebuchet MS' : value[0].toUpperCase() + value.slice(1)}</option>)}</select></label>
+        <div className="form-grid"><label className="field"><span>Font family</span><select value={draft.font_family} onChange={event => setDraft({ ...draft, font_family: event.target.value })}>{Object.keys(fontFamilies).map(value => <option key={value} value={value}>{value === 'system' ? 'Acrevo (Inter)' : value === 'trebuchet' ? 'Trebuchet MS' : value[0].toUpperCase() + value.slice(1)}</option>)}</select></label>
           <label className="field"><span>Text size</span><select value={draft.font_size} onChange={event => setDraft({ ...draft, font_size: event.target.value })}><option value="standard">Standard (16 px)</option><option value="large">Large (18 px)</option><option value="extra_large">Extra large (20 px)</option></select></label></div>
         <div className="form-grid"><label className="field"><span>Company default theme</span><select value={draft.default_theme} onChange={event => setDraft({ ...draft, default_theme: event.target.value })}><option value="system">Follow device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
           <label className="field"><span>Corners</span><select value={draft.corner_style} onChange={event => setDraft({ ...draft, corner_style: event.target.value })}><option value="rounded">Rounded</option><option value="soft">Soft</option><option value="square">Square</option></select></label></div>
         {controller.canManage && <div className="actions"><button className="button" disabled={busy} aria-busy={busy}>{busy ? 'Saving…' : 'Save company appearance'}</button><button type="button" className="button secondary" onClick={() => setDraft({ ...defaultAppearance, logo_path: controller.saved.logo_path })}>Reset preview</button></div>}
-      </fieldset></form><p className="field-help">Saving applies the company default to this browser. Fonts use the device&apos;s available typefaces; no external font requests are made.</p>
+      </fieldset></form><p className="field-help">Saving applies the company default to this browser. Acrevo uses locally hosted Inter, Manrope and IBM Plex Mono. Other font choices use your device&apos;s typefaces.</p>
         {!controller.canManage && <p>Only workspace administrators can edit company appearance.</p>}
       </section>
     </div><aside><h2>Live preview</h2><section className="appearance-preview" data-theme={previewTheme} style={previewStyle}>
-      <div className="appearance-preview-sidebar">{(preview || controller.logoUrl) && <img src={preview || controller.logoUrl} alt="Logo preview" />}<strong>{draft.brand_name || companyName}</strong><span>{draft.tagline}</span><p>Overview · Inventory · Crops</p></div>
+      <div className="appearance-preview-sidebar">{(preview || controller.logoUrl) ? <img src={preview || controller.logoUrl} alt="Logo preview" /> : !draft.brand_name && <AcrevoBrand tone={contrastText(draft.sidebar_color) === '#ffffff' ? 'dark' : 'light'} />}{draft.brand_name && <strong>{draft.brand_name}</strong>}<span>{draft.tagline}</span><p>Overview · Inventory · Crops</p></div>
       <div className="appearance-preview-content"><h3>Your workspace</h3><p>Preview your company colors, font, text size and theme.</p><div className="panel appearance-preview-metric"><span>Products in stock</span><strong>128</strong></div><div className="actions"><button type="button" className="button">Primary action</button><button type="button" className="button secondary">Secondary</button></div><p className="field-help">This preview is not saved until you select Save company appearance.</p></div>
     </section></aside></div>}
   </>;

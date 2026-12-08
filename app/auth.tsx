@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Leaf, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import AcrevoBrand from './acrevo-brand';
 import { supabase } from './supabase';
 
 function AuthCard({ children }: { children: ReactNode }) {
   return <main className="auth-shell"><section className="auth-card">
-    <div className="auth-brand"><Leaf aria-hidden="true" /> Agro Inventory</div>{children}
+    <div className="auth-brand"><Link href="/" aria-label="Acrevo home"><AcrevoBrand /></Link><span>Every acre, accounted for.</span></div>{children}
   </section></main>;
 }
 
@@ -24,7 +26,7 @@ export function SignIn() {
     try {
       const credentials = { email: String(form.get('email') ?? '').trim(), password: String(form.get('password') ?? '') };
       const response = register
-        ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: window.location.origin } })
+        ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: `${window.location.origin}/login` } })
         : await supabase.auth.signInWithPassword(credentials);
       if (response.error) {
         setError(register ? 'Unable to create your account. Check your details or try signing in.' : 'Unable to sign in. Check your email, password, and email confirmation.');
@@ -81,7 +83,7 @@ function SecondFactor({ onVerified }: { onVerified: () => void }) {
         const removed = await supabase.auth.mfa.unenroll({ factorId: factor.id });
         if (removed.error) throw removed.error;
       }
-      const result = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Agro Inventory', friendlyName: 'Google Authenticator' });
+      const result = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Acrevo', friendlyName: 'Google Authenticator' });
       if (result.error) throw result.error;
       setFactorId(result.data.id); setQr(result.data.totp.qr_code); setSecret(result.data.totp.secret);
     } catch { setError('Unable to set up your authenticator. Please try again.'); }

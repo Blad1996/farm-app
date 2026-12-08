@@ -10,7 +10,7 @@ test('custom colors remain readable and theme preferences override company defau
     for (const theme of ['light', 'dark']) {
       const vars = appearanceVariables({ ...defaultAppearance, primary_color }, theme);
       assert.ok(contrastRatio(primary_color, vars['--on-primary']) >= 4.5);
-      assert.ok(contrastRatio(vars['--accent-text'], theme === 'dark' ? '#18222d' : '#ffffff') >= 4.5);
+      assert.ok(contrastRatio(vars['--accent-text'], theme === 'dark' ? '#172b22' : '#ffffff') >= 4.5);
     }
   }
   const sanitized = normalizeAppearance({ primary_color: 'url(https://example.test)', font_family: '__proto__', corner_style: 'invalid' });

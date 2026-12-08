@@ -9,8 +9,8 @@ export async function POST(request: Request) {
     if (saved.error) throw new EmailRequestError('Connect Gmail first, or wait one minute before another test.');
     const gmail = decryptGmail(saved.data as { email: string; ciphertext: string }, companyId);
     try {
-      await gmail.transport.sendMail({ from: { name: 'Agro Inventory', address: gmail.email }, to: { address: recipient, name: '' },
-        subject: 'Agro Inventory — connection test', text: 'Your farm notification email connection is working. Alerts will be sent only to your verified account email.' });
+      await gmail.transport.sendMail({ from: { name: 'Acrevo', address: gmail.email }, to: { address: recipient, name: '' },
+        subject: 'Acrevo — connection test', text: 'Your farm notification email connection is working. Alerts will be sent only to your verified account email.' });
     } catch { throw new EmailRequestError('The test result could not be confirmed. Check your inbox before trying again.', 502); }
     finally { gmail.transport.close(); }
     return Response.json({ accepted: true, to: recipient });

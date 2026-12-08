@@ -8,6 +8,7 @@ import { applyDemoMovement, dashboard, day, daysFromNow, displayDate, emptyInven
   number, units, type Inventory, type MoveInput, type Movement, type MovementKind, type Product } from './inventory';
 import { supabase } from './supabase';
 import { SignIn } from './auth';
+import AcrevoBrand from './acrevo-brand';
 import LocationFields from './location-fields';
 import PurchaseOrders from './purchase-orders';
 import ProductCsvImport from './product-csv-import';
@@ -404,7 +405,7 @@ export default function Workspace() {
   </div>;
 }
 
-function Brand() { return <div className="brand"><div className="brand-mark"><Leaf size={23} /></div><span>Inventory<span className="brand-sub">Agriculture & food</span></span></div>; }
+function Brand() { return <AcrevoBrand />; }
 
 function Metric({ icon, label, value, detail, tone = 'green' }: { icon: ReactNode; label: string; value: number; detail: string; tone?: string }) {
   return <section className="metric"><div className={`metric-icon ${tone}`}>{icon}</div><p>{label}</p><strong>{number.format(value)}</strong><span>{detail}</span></section>;
@@ -433,7 +434,7 @@ function MovementChart({ movements }: { movements: Movement[] }) {
 function Table({ heads, rows, empty }: { heads: string[]; rows: ReactNode[][]; empty: string }) {
   if (!rows.length) return <p className="empty">{empty}</p>;
   return <div className="table-wrap"><table><thead><tr>{heads.map(head => <th scope="col" key={head}>{head}</th>)}</tr></thead>
-    <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>;
+    <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, i) => <td key={i} className={['Lot', 'On hand', 'Minimum', 'Expiry', 'Quantity', 'Date', 'Lots in stock', 'Linked lots'].includes(heads[i]) ? 'data-reading' : undefined}>{cell}</td>)}</tr>)}</tbody></table></div>;
 }
 
 function Item({ title, subtitle }: { title: string; subtitle?: string }) {

@@ -1,4 +1,4 @@
-# Inventory Workspace
+# Acrevo
 
 Primera versión web de inventario para empresas agrícolas y agroalimentarias. La interfaz usa inglés canadiense y un diseño neutro. Las unidades del catálogo incluyen kg, lb, L, unidades, cajas y sacos.
 
@@ -11,13 +11,13 @@ npm install
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000). Sin variables de Supabase se muestra un aviso de configuración pendiente y no se permite abrir el inventario. El acceso requiere correo, contraseña y un código de Google Authenticator.
+Abre [http://localhost:3000](http://localhost:3000) para ver la página pública de Acrevo. El enlace **Sign in** abre [http://localhost:3000/login](http://localhost:3000/login), donde se encuentra el acceso y el espacio de trabajo. Sin variables de Supabase se muestra un aviso de configuración pendiente y no se permite abrir el inventario. El acceso requiere correo, contraseña y un código de Google Authenticator.
 
 ## Conectar Supabase y Vercel
 
 1. Aplica las migraciones de `supabase/migrations/` en orden: primero `20261123000000_inventory.sql` en una base nueva y luego `20261124000000_require_mfa.sql`. Si ya aplicaste la primera, ejecuta solamente la segunda. Esta última exige MFA en las políticas RLS y en los procedimientos con privilegios.
 2. Copia `.env.example` a `.env.local` y completa `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` con los valores públicos del proyecto. La aplicación usa sesiones y políticas por empresa, por lo que no requiere una clave de servicio.
-3. En Supabase Auth configura la URL del sitio y autoriza las URL exactas de redirección que usarás para confirmar correos. Para desarrollo se usa `http://localhost:3000`. Habilita TOTP, la confirmación de correo, una contraseña mínima de 12 caracteres y los controles de abuso disponibles en tu plan. El mínimo del formulario también debe configurarse en Supabase, que recibe las peticiones directas.
+3. En Supabase Auth configura la URL del sitio y autoriza las URL exactas de redirección que usarás para confirmar correos. Para desarrollo autoriza `http://localhost:3000/login`; en producción, autoriza la ruta `/login` del dominio desplegado. Habilita TOTP, la confirmación de correo, una contraseña mínima de 12 caracteres y los controles de abuso disponibles en tu plan. El mínimo del formulario también debe configurarse en Supabase, que recibe las peticiones directas.
 4. Importa el repositorio del proyecto en Vercel con el preset de Next.js. Configura ambas variables en el entorno de despliegue y añade el dominio resultante a Supabase Auth. Configura las variables en cada entorno que deba usar la base y separa la base de pruebas de la de producción si vas a probar con datos reales.
 5. Pulsa **Crear una cuenta**, confirma tu correo e inicia sesión. Pulsa **Vincular Google Authenticator**, escanea el QR con esa aplicación e introduce el código de seis dígitos. En los siguientes accesos se solicitará el código actual. Después crea el espacio de trabajo, un almacén y un producto para registrar la primera recepción.
 6. Verifica con dos cuentas de prueba que no se puede consultar otra empresa, que una sesión sin MFA queda bloqueada y que una entrada persiste después de recargar. La app también comprueba que la migración de MFA esté aplicada antes de abrir el inventario.
@@ -111,3 +111,12 @@ npm run build
 Los archivos públicos de `public/locations/` contienen un catálogo por país derivado de [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), versión `v5.2.0-export.1`. Esos datos derivados se distribuyen bajo ODbL 1.0, con licencia y atribución en esa carpeta. La app descarga únicamente las opciones del país elegido desde su propio servidor. La cobertura depende del catálogo; si no hay ciudades para una región, se guarda la región y el país seleccionados.
 
 Para regenerar la misma versión del catálogo, ejecuta `node scripts/import-locations.mjs`. No requiere claves ni conexión a Supabase.
+
+## Brand identity
+
+Acrevo uses the supplied original SVG lockups in `public/brand/`, with Deep Field
+(`#0F3D2E`), Canopy (`#1F7A4D`), Sprout (`#9BD34A`) and Field Paper (`#F6F5EF`).
+Manrope headings, Inter interface text and IBM Plex Mono data are self-hosted with
+`next/font/local`; their open font licenses are included in `app/fonts/`.
+Company-specific appearance settings remain available. The original untouched
+appearance preset is normalized to Acrevo when loaded, without a database migration.

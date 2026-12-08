@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       if (!validEmail(context.recipient) || !context.alerts.length) throw new Error('No active delivery.');
       gmail = decryptGmail(context, job.company_id);
       state = 'uncertain'; errorCode = 'smtp_result_unknown';
-      const sent = await gmail.transport.sendMail({ from: { name: 'Agro Inventory', address: gmail.email }, to: { address: context.recipient, name: '' },
+      const sent = await gmail.transport.sendMail({ from: { name: 'Acrevo', address: gmail.email }, to: { address: context.recipient, name: '' },
         ...farmReminderMessage(context.alerts), messageId: `<farm-${job.company_id}-${job.delivery_date}@agro-inventory.local>` });
       if (sent.accepted.length === 1 && !sent.rejected.length) { state = 'sent'; errorCode = ''; }
     } catch { /* No secrets or provider responses are written into delivery logs. */ }
