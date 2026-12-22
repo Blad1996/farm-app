@@ -80,8 +80,18 @@
 .previewDisclaimer { font-size: .625rem; color: var(--stone); margin-top: 14px; text-align: center; }
 .scopeStrip { border-top: 1px solid var(--mist); border-bottom: 1px solid var(--mist); }
 .scopeStrip > div { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-block: 25px; }
-.scopeStrip > div > span { color: var(--stone); font-size: .625rem; letter-spacing: .12em; font-weight: 600; }
-.scopeStrip p { display: flex; flex-wrap: wrap; align-items: center; gap: 25px; color: var(--field); font-family: var(--font-manrope), sans-serif; font-size: .9375rem; font-weight: 700; }
+.scopeStrip > div > span { color: var(--stone); font-size: .625rem; letter-spacing: .12em; font-weight: 600; flex-shrink: 0; }
+.scopeCarousel { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); }
+.scopeTrack { display: flex; width: max-content; min-width: 200%; }
+.scopeGroup { display: flex; flex: 1 0 auto; justify-content: space-around; gap: 28px; padding-inline: 14px; }
+.scopeGroup > span { display: inline-flex; align-items: center; gap: 28px; white-space: nowrap; color: var(--field); font-family: var(--font-manrope), sans-serif; font-size: .9375rem; font-weight: 700; }
+.landing[data-motion="on"] .scopeTrack { animation: scopeTravel 24s linear infinite; }
+.landing[data-motion="on"] .scopeCarousel:hover .scopeTrack { animation-play-state: paused; }
+@keyframes scopeTravel { to { transform: translateX(-50%); } }
+.landing[data-motion="off"] .scopeCarousel { mask-image: none; }
+.landing[data-motion="off"] .scopeTrack { width: 100%; min-width: 0; }
+.landing[data-motion="off"] .scopeGroup { flex-wrap: wrap; gap: 16px; padding: 0; justify-content: center; }
+.landing[data-motion="off"] .scopeGroup[aria-hidden="true"] { display: none; }
 .scopeStrip i { width: 4px; height: 4px; border-radius: 50%; background: #a6b59c; }
 .platformSection { padding-block: 110px; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
 .landing h2 { font-size: clamp(2rem, 3.2vw, 2.8rem); letter-spacing: -.045em; line-height: 1.2; }
@@ -148,7 +158,6 @@
   .platformSection { gap: 50px; }
   .feature { padding: 28px 24px; }
   .trustBand > div { gap: 30px; }
-  .scopeStrip p { gap: 15px; }
 }
 @media (max-width: 850px) {
   .navigation { gap: 20px; }
@@ -165,6 +174,7 @@
   .previewMetrics span, .previewHeader > span { font-size: .6875rem; display: block; }
   .status { font-size: .625rem; }
   .scopeStrip > div { flex-direction: column; gap: 12px; }
+  .scopeCarousel { flex: auto; width: 100%; }
   .platformSection { gap: 40px; padding-block: 75px; }
   .landing h2 { font-size: 2rem; }
   .featureGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -212,7 +222,7 @@
   .rowIcon { width: 25px; height: 29px; }
   .status { font-size: .5rem; padding: 3px 5px; }
   .scopeStrip > div { padding-block: 21px; }
-  .scopeStrip p { font-size: .75rem; justify-content: center; gap: 11px; }
+  .scopeGroup > span { font-size: .8125rem; }
   .scopeStrip i { width: 3px; height: 3px; }
   .platformSection { grid-template-columns: 1fr; gap: 28px; padding-block: 65px; }
   .landing h2 { font-size: 2rem; }
@@ -249,9 +259,6 @@
 :global(html):has(.landing[data-motion="on"]) { scroll-behavior: smooth; }
 .landing { overflow-x: clip; }
 .readingProgress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 25; background: linear-gradient(90deg,var(--canopy),var(--sprout)); transform: scaleX(var(--reading-progress,0)); transform-origin: left; pointer-events: none; }
-.motionControl { position: fixed; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 7px; z-index: 20; border: 1px solid #cbd6c5; border-radius: 30px; padding: 9px 14px; background: #f6f5eff2; backdrop-filter: blur(12px); box-shadow: 0 4px 18px #0f3d2e0c; color: var(--field); font-size: .6875rem; }
-.motionControl:disabled { opacity: 1; color: var(--stone); }
-.footer { padding-bottom: 72px; }
 .landing[data-motion="on"] [data-reveal] { transition: opacity .7s ease, translate .7s cubic-bezier(.22,1,.36,1); }
 .landing[data-motion="on"] [data-reveal][data-visible="false"] { opacity: 0; translate: 0 24px; }
 .landing[data-motion="on"] [data-reveal][data-visible="true"] { opacity: 1; translate: 0 0; }
@@ -355,7 +362,7 @@
 @keyframes sceneIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fieldGrow { from { opacity: .3; transform: scaleY(.35); } to { opacity: 1; transform: scaleY(1); } }
 @media(max-width:850px) { .workflowExplorer { gap: 20px; } .workflowChoice { padding: 18px 14px; gap: 12px; } .workflowChoice > svg { display: none; } .workflowExample { padding: 26px; } .workflowNodes, .workflowNodes > span { gap: 16px; } .workflowRecord { flex-wrap: wrap; } .workflowTag { margin-left: auto; } }
-@media(max-width:600px) { .workflowExplorer { grid-template-columns: 1fr; } .workflowChoice { padding: 18px; } .workflowExample { padding: 24px 20px; } .heroOrbit { inset: -12px; } .heroOrbit i { right: 0; } .heroOrbit i:nth-child(2) { right: -20px; } .heroOrbit i:nth-child(3) { display: none; } .motionControl { right: 12px; bottom: 12px; } .workflowRecord { padding: 14px; } .previewTour { gap: 6px; } .exploreHint { margin-top: 22px; } }
+@media(max-width:600px) { .workflowExplorer { grid-template-columns: 1fr; } .workflowChoice { padding: 18px; } .workflowExample { padding: 24px 20px; } .heroOrbit { inset: -12px; } .heroOrbit i { right: 0; } .heroOrbit i:nth-child(2) { right: -20px; } .heroOrbit i:nth-child(3) { display: none; } .workflowRecord { padding: 14px; } .previewTour { gap: 6px; } .exploreHint { margin-top: 22px; } }
 .landing[data-motion="off"] *, .landing[data-motion="off"] *::before, .landing[data-motion="off"] *::after { animation: none !important; transition: none !important; }
 .landing[data-motion="off"] [data-reveal] { opacity: 1 !important; translate: 0 0 !important; }
 .landing[data-motion="off"] .feature:hover .featureIcon, .landing[data-motion="off"] .primaryButton:hover, .landing[data-motion="off"] .secondaryButton:hover, .landing[data-motion="off"] .limeButton:hover, .landing[data-motion="off"] .signIn:hover, .landing[data-motion="off"] .previewMetrics > div:hover { transform: none; }

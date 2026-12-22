@@ -1,7 +1,6 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pause, Play } from 'lucide-react';
 import styles from './landing.module.css';
 
 const MotionContext = createContext(false);
@@ -9,12 +8,11 @@ export const useHomeMotion = () => useContext(MotionContext);
 
 export default function HomeMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false), [reduced, setReduced] = useState(true), [paused, setPaused] = useState(false);
-  const enabled = ready && !reduced && !paused;
+  const [ready, setReady] = useState(false), [reduced, setReduced] = useState(true);
+  const enabled = ready && !reduced;
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const changed = () => setReduced(media.matches); changed();
-    try { setPaused(localStorage.getItem('acrevo-home-motion') === 'paused'); } catch { /* Motion can still be paused for this visit. */ }
     setReady(true); media.addEventListener('change', changed);
     return () => media.removeEventListener('change', changed);
   }, []);
@@ -50,8 +48,5 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
   return <MotionContext.Provider value={enabled}><div className={styles.landing} ref={root} data-motion={enabled ? 'on' : 'off'}>
     <div className={styles.readingProgress} aria-hidden="true" />
     {children}
-    {ready && <button type="button" className={styles.motionControl} disabled={reduced} aria-pressed={enabled} aria-label={reduced ? 'Animations disabled by your device preference' : enabled ? 'Pause page animations' : 'Enable page animations'} onClick={() => {
-      const next = !paused; setPaused(next); try { localStorage.setItem('acrevo-home-motion', next ? 'paused' : 'enabled'); } catch { /* Keep the preference in memory. */ }
-    }}>{enabled ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}{reduced ? 'Reduced motion' : enabled ? 'Pause motion' : 'Enable motion'}</button>}
   </div></MotionContext.Provider>;
 }

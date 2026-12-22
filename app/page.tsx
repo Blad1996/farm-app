@@ -48,7 +48,7 @@ export default function Home() {
           <div className={styles.visualCaption}><span>Built around your farm.</span><span>Ready for what grows next.</span></div>
         </div>
       </section>
-      <div className={styles.scopeStrip}><div className={styles.container}><span>ONE CONNECTED WORKSPACE</span><p>Crops <i /> Inventory <i /> Irrigation <i /> Equipment <i /> Expenses</p></div></div>
+      <div className={styles.scopeStrip}><div className={styles.container}><span>ONE CONNECTED WORKSPACE</span><div className={styles.scopeCarousel}><div className={styles.scopeTrack}>{[0, 1].map(copy => <div className={styles.scopeGroup} key={copy} aria-hidden={copy === 1 ? true : undefined}>{['Crops', 'Inventory', 'Irrigation', 'Equipment', 'Expenses'].map(label => <span key={label}>{label}<i aria-hidden="true" /></span>)}</div>)}</div></div></div></div>
       <section id="platform" className={`${styles.container} ${styles.platformSection}`} aria-labelledby="platform-title" data-reveal>
         <div><p className={styles.eyebrow}>LESS SCATTERED. MORE CONNECTED.</p><h2 id="platform-title">Farming has enough<br />moving parts.<br /><span>Your records shouldn’t.</span></h2></div>
         <div className={styles.platformCopy}><p>There’s a lot behind a good season. Seeds leave the warehouse. Crops need water. Equipment needs attention. Every decision leaves a detail worth keeping.</p><p>Acrevo brings those details together, so you can plan the work, record what happens and understand your operation with a clearer view.</p><div className={styles.connectionNote}><Layers size={22} aria-hidden="true" /><span>One place for the field, the warehouse<br />and everything in between.</span></div></div>
