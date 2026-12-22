@@ -245,4 +245,123 @@
   .footer nav a { font-size: .8125rem; }
   .footerBottom { flex-direction: column; gap: 7px; padding-top: 19px; }
 }
-@media (prefers-reduced-motion: reduce) { .landing *, .landing *::before, .landing *::after { transition: none; animation: none; scroll-behavior: auto; } }
+/* Motion remains scoped to the public home, with visible static fallbacks. */
+:global(html):has(.landing[data-motion="on"]) { scroll-behavior: smooth; }
+.landing { overflow-x: clip; }
+.readingProgress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 25; background: linear-gradient(90deg,var(--canopy),var(--sprout)); transform: scaleX(var(--reading-progress,0)); transform-origin: left; pointer-events: none; }
+.motionControl { position: fixed; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 7px; z-index: 20; border: 1px solid #cbd6c5; border-radius: 30px; padding: 9px 14px; background: #f6f5eff2; backdrop-filter: blur(12px); box-shadow: 0 4px 18px #0f3d2e0c; color: var(--field); font-size: .6875rem; }
+.motionControl:disabled { opacity: 1; color: var(--stone); }
+.footer { padding-bottom: 72px; }
+.landing[data-motion="on"] [data-reveal] { transition: opacity .7s ease, translate .7s cubic-bezier(.22,1,.36,1); }
+.landing[data-motion="on"] [data-reveal][data-visible="false"] { opacity: 0; translate: 0 24px; }
+.landing[data-motion="on"] [data-reveal][data-visible="true"] { opacity: 1; translate: 0 0; }
+.landing[data-motion="on"] [data-reveal][data-delay="1"] { transition-delay: .1s; }
+.landing[data-motion="on"] [data-reveal][data-delay="2"] { transition-delay: .2s; }
+.landing [data-reveal]:focus-within { opacity: 1 !important; translate: 0 0 !important; }
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ''; position: absolute; top: 0; right: -120px; width: min(680px,90vw); height: 95%; background: radial-gradient(ellipse,#c9e3a63b,transparent 68%); z-index: -1; pointer-events: none; }
+.hero h1 span { position: relative; display: inline-block; }
+.hero h1 span::after { content: ''; position: absolute; left: 0; bottom: -.1em; width: 100%; height: 5px; border-radius: 50%; background: var(--sprout); opacity: .65; transform-origin: left; }
+.heroVisual { isolation: isolate; background: radial-gradient(ellipse at top right,#2f674e,var(--field) 68%); }
+.heroVisual > :not(.heroOrbit) { position: relative; z-index: 1; }
+.heroOrbit { position: absolute; inset: -32px; z-index: -1; pointer-events: none; }
+.heroOrbit i { position: absolute; width: 105px; height: 105px; border-radius: 50%; border: 1px solid #91b67545; right: -13px; top: -18px; }
+.heroOrbit i:nth-child(2) { width: 150px; height: 150px; right: -36px; top: -40px; }
+.heroOrbit i:nth-child(3) { width: 28px; height: 50px; border: 0; background: var(--sprout); border-radius: 100% 0 100% 0; right: auto; left: 4px; top: auto; bottom: 14%; rotate: -20deg; }
+.exploreHint { display: inline-flex; gap: 10px; align-items: center; color: var(--canopy); margin-top: 26px; font-size: .75rem; font-weight: 500; }
+.exploreHint > span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #c9d7bc; border-radius: 50%; }
+.landing[data-motion="on"] .heroCopy > * { animation: riseIn .8s cubic-bezier(.22,1,.36,1) both; }
+.landing[data-motion="on"] .heroCopy > :nth-child(2) { animation-delay: .08s; }
+.landing[data-motion="on"] .heroCopy > :nth-child(3) { animation-delay: .16s; }
+.landing[data-motion="on"] .heroCopy > :nth-child(4) { animation-delay: .24s; }
+.landing[data-motion="on"] .heroCopy > :nth-child(5) { animation-delay: .32s; }
+.landing[data-motion="on"] .heroCopy > :nth-child(6) { animation-delay: .4s; }
+.landing[data-motion="on"] .hero h1 span::after { animation: drawLine 1s .5s cubic-bezier(.22,1,.36,1) both; }
+.landing[data-motion="on"] .heroVisual { animation: previewEntrance 1s .15s cubic-bezier(.22,1,.36,1) both; }
+.landing[data-motion="on"] .heroOrbit i { animation: orbitDrift 7s ease-in-out 3; }
+.landing[data-motion="on"] .heroOrbit i:nth-child(2) { animation-delay: .4s; }
+.landing[data-motion="on"] .heroOrbit i:nth-child(3) { animation-name: leafDrift; }
+.landing[data-motion="on"] .exploreHint > span { animation: hintNudge 2s 1s 3; }
+.primaryButton, .secondaryButton, .limeButton, .signIn { transition: background .2s, transform .25s, box-shadow .25s; }
+.primaryButton:hover, .limeButton:hover, .signIn:hover { transform: translateY(-3px); box-shadow: 0 8px 18px #0f3d2e1f; }
+.secondaryButton:hover { transform: translateY(-2px); }
+.navigation a { position: relative; text-decoration: none !important; }
+.navigation a::after { content: ''; position: absolute; height: 2px; background: var(--canopy); bottom: -7px; left: 0; width: 100%; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+.navigation a:hover::after, .navigation a:focus-visible::after { transform: scaleX(1); }
+.feature { position: relative; transition: background .25s, box-shadow .25s; }
+.feature::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: linear-gradient(90deg,var(--canopy),var(--sprout)); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+.featureIcon { transition: transform .35s, background .35s; }
+.feature > span { transition: translate .3s; }
+.feature:hover { background: #f3f7ec; box-shadow: inset 0 0 30px #9bd34a0d; }
+.feature:hover::before { transform: scaleX(1); }
+.feature:hover .featureIcon { transform: translateY(-4px) rotate(-5deg); background: #e2edcf; }
+.feature:hover > span { translate: 5px 0; }
+.previewTabs button { position: relative; transition: color .2s, border-color .3s; }
+.previewMetrics > div { transition: transform .25s, box-shadow .25s; }
+.previewMetrics > div:hover { transform: translateY(-3px); box-shadow: 0 5px 12px #0f3d2e0a; }
+.previewMetrics strong > span { display: inline; color: inherit; font: inherit; letter-spacing: inherit; white-space: inherit; }
+.previewMetrics strong .numberLabel { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.previewRow { transition: background .2s; }
+.previewRow:hover { background: #f3f7ec; }
+.landing[data-motion="on"] .previewScene { animation: sceneIn .45s ease both; }
+.landing[data-motion="on"] .previewRow { animation: sceneIn .45s ease both; }
+.landing[data-motion="on"] .previewRow:nth-child(2) { animation-delay: .08s; }
+.landing[data-motion="on"] .previewRow:nth-child(3) { animation-delay: .16s; }
+.previewTour { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--mist); }
+.previewTour > span { display: inline-flex; gap: 6px; align-items: center; font-size: .625rem; color: var(--stone); }
+.previewTour i { width: 6px; height: 6px; background: var(--canopy); border-radius: 50%; }
+.previewTour button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #cbd6c5; border-radius: 5px; padding: 6px 9px; background: white; color: var(--field); font-size: .625rem; min-height: 32px; }
+.previewTour button:hover { background: #eaf1df; }
+.workflowExplorer { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: stretch; }
+.workflowChoices { display: grid; gap: 12px; }
+.workflowChoice { display: flex; gap: 18px; align-items: flex-start; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 22px; color: var(--field); transition: background .25s, border-color .25s, transform .25s; }
+.workflowChoice[aria-pressed="true"] { background: white; border-color: #c6d6b9; box-shadow: 0 5px 20px #0f3d2e06; }
+.workflowChoice:hover { background: #edf1e5; }
+.workflowChoice > svg { flex-shrink: 0; margin-top: 4px; color: var(--canopy); }
+.workflowNumber { color: var(--canopy); font: 500 .75rem var(--font-plex-mono),monospace; padding-top: 6px; }
+.workflowChoice strong { font: 700 1.0625rem/1.5 var(--font-manrope),sans-serif; }
+.workflowChoice > span:nth-child(2) > span { display: block; margin-top: 8px; font-size: .8125rem; color: var(--stone); line-height: 1.8; }
+.workflowExample { display: grid; align-items: center; padding: 36px; background: linear-gradient(145deg,#edf2e5,#e5edda); border: 1px solid #d3dec7; border-radius: 14px; overflow: hidden; }
+.workflowExample .eyebrow { font: 500 .6875rem var(--font-plex-mono),monospace; margin-bottom: 16px; }
+.landing .workflowExample h3 { font-size: 1.5rem; max-width: 300px; line-height: 1.4; }
+.workflowNodes { display: flex; align-items: center; gap: 30px; margin: 30px 0; }
+.workflowNodes > span { display: flex; align-items: center; gap: 30px; color: var(--canopy); }
+.workflowNodes > span > svg:first-child { width: 48px; height: 48px; padding: 12px; background: #f9fbf5; border: 1px solid #c8d9ba; border-radius: 12px; }
+.workflowRecord { display: flex; align-items: center; gap: 12px; background: white; padding: 18px; border-radius: 9px; border: 1px solid #d8e2ce; }
+.workflowRecord > div { min-width: 0; flex: 1; }
+.workflowRecord strong { display: block; font-size: .8125rem; color: var(--field); }
+.workflowRecord > div > span { display: block; font-size: .6875rem; color: var(--stone); margin-top: 5px; }
+.workflowRecordIcon { color: var(--canopy); flex-shrink: 0; }
+.workflowTag { font-size: .625rem; padding: 3px 7px; border-radius: 4px; background: #edf5df; color: var(--field); white-space: nowrap; }
+.workflowChecklist { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 10px; }
+.workflowChecklist li { display: flex; align-items: center; gap: 8px; font-size: .75rem; color: var(--stone); }
+.workflowChecklist svg { color: var(--canopy); }
+.workflowOutcome { display: flex; gap: 8px; align-items: center; border-top: 1px solid #cbd9bd; padding-top: 18px; color: var(--field); font-size: .8125rem; font-weight: 600; }
+.landing[data-motion="on"] .workflowScene { animation: sceneIn .45s ease both; }
+.landing[data-motion="on"] .workflowChecklist li { animation: sceneIn .4s ease both; }
+.landing[data-motion="on"] .workflowChecklist li:nth-child(2) { animation-delay: .1s; }
+.landing[data-motion="on"] .workflowChecklist li:nth-child(3) { animation-delay: .2s; }
+.landing[data-motion="on"] .workflowNodes > span > svg:last-child:not(:first-child) { animation: hintRight 1.5s ease-in-out 2; }
+.landing[data-motion="on"] .finalSection[data-visible="true"] .fieldArt > div { animation: fieldGrow .9s cubic-bezier(.22,1,.36,1) both; transform-origin: bottom; }
+.landing[data-motion="on"] .finalSection[data-visible="true"] .fieldArt > div:nth-child(2) { animation-delay: .12s; }
+.landing[data-motion="on"] .finalSection[data-visible="true"] .fieldArt > div:nth-child(3) { animation-delay: .24s; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes previewEntrance { from { opacity: 0; transform: translateY(26px) rotate(1.5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+@keyframes drawLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes orbitDrift { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes leafDrift { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(12deg); } }
+@keyframes hintNudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes hintRight { 0%,100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes sceneIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fieldGrow { from { opacity: .3; transform: scaleY(.35); } to { opacity: 1; transform: scaleY(1); } }
+@media(max-width:850px) { .workflowExplorer { gap: 20px; } .workflowChoice { padding: 18px 14px; gap: 12px; } .workflowChoice > svg { display: none; } .workflowExample { padding: 26px; } .workflowNodes, .workflowNodes > span { gap: 16px; } .workflowRecord { flex-wrap: wrap; } .workflowTag { margin-left: auto; } }
+@media(max-width:600px) { .workflowExplorer { grid-template-columns: 1fr; } .workflowChoice { padding: 18px; } .workflowExample { padding: 24px 20px; } .heroOrbit { inset: -12px; } .heroOrbit i { right: 0; } .heroOrbit i:nth-child(2) { right: -20px; } .heroOrbit i:nth-child(3) { display: none; } .motionControl { right: 12px; bottom: 12px; } .workflowRecord { padding: 14px; } .previewTour { gap: 6px; } .exploreHint { margin-top: 22px; } }
+.landing[data-motion="off"] *, .landing[data-motion="off"] *::before, .landing[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+.landing[data-motion="off"] [data-reveal] { opacity: 1 !important; translate: 0 0 !important; }
+.landing[data-motion="off"] .feature:hover .featureIcon, .landing[data-motion="off"] .primaryButton:hover, .landing[data-motion="off"] .secondaryButton:hover, .landing[data-motion="off"] .limeButton:hover, .landing[data-motion="off"] .signIn:hover, .landing[data-motion="off"] .previewMetrics > div:hover { transform: none; }
+.landing[data-motion="off"] .feature:hover > span { translate: 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.landing) { scroll-behavior: auto; }
+  .landing *, .landing *::before, .landing *::after { transition: none !important; animation: none !important; scroll-behavior: auto; }
+  .landing [data-reveal] { opacity: 1 !important; translate: 0 0 !important; }
+}

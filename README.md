@@ -126,6 +126,14 @@ Para regenerar la misma versión del catálogo, ejecuta `node scripts/import-loc
 
 ## Brand identity
 
+The public home includes section reveals, animated sample metrics, an optional
+preview tour and an interactive Plan / Record / Review workflow. The tour starts
+only on request and pauses when the preview or browser tab is hidden. The motion
+control remembers the visitor's choice locally, respects reduced-motion device
+settings and leaves all content visible without JavaScript. All examples remain
+illustrative; these interactions do not write to Supabase. No new migration or
+animation dependency is required.
+
 Acrevo uses the supplied original SVG lockups in `public/brand/`, with Deep Field
 (`#0F3D2E`), Canopy (`#1F7A4D`), Sprout (`#9BD34A`) and Field Paper (`#F6F5EF`).
 Manrope headings, Inter interface text and IBM Plex Mono data are self-hosted with
