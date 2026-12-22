@@ -42,7 +42,7 @@ Las pruebas locales ejecutan las migraciones en PostgreSQL con identidades simul
 - Tabla de stock por lote y almacén, búsqueda y exportación CSV de las filas visibles.
 - Alta y acceso con Supabase Auth y Google Authenticator obligatorio. Las políticas de PostgreSQL exigen una sesión `aal2` y limitan el acceso a datos de la empresa del usuario; las operaciones privilegiadas comprueban también el segundo factor.
 
-El piloto usa un espacio de trabajo por cuenta en la interfaz. El esquema admite operadores, pero las invitaciones y la gestión de roles desde la interfaz están pendientes. Las salidas del modo conectado evalúan el vencimiento según la fecha de Toronto. El historial de movimientos muestra hasta 500 registros recientes; el historial propio de recepciones conserva el vínculo con sus lotes. La trazabilidad hasta el cliente final queda para una fase posterior.
+Una cuenta puede pertenecer a varias empresas y cambiar entre ellas desde la barra lateral. **Team & Access** permite gestionar invitaciones y roles. Las salidas del modo conectado evalúan el vencimiento según la fecha de Toronto. El historial de movimientos muestra hasta 500 registros recientes; el historial propio de recepciones conserva el vínculo con sus lotes. La trazabilidad hasta el cliente final queda para una fase posterior.
 
 ## Activar Purchase Orders
 
@@ -97,6 +97,18 @@ Aplica `supabase/migrations/20261126020000_company_appearance.sql` después de l
 El botón **Dark mode / Light mode** de la barra lateral funciona de inmediato y recuerda la preferencia en ese navegador. En **This browser** también puedes seguir el dispositivo o el valor de la empresa. Guardar la apariencia restablece este navegador al valor de la empresa; los demás usuarios conservan sus preferencias. Sin la nueva migración puedes alternar el tema, pero no guardar la personalización de empresa.
 
 Los logos admiten JPG, PNG y WebP de hasta 5 MB y usan la misma validación, reducción y recodificación de las fotos de productos. Los miembros de la empresa con MFA acceden mediante enlaces firmados de cinco minutos; solo los administradores pueden modificarlos. Los logos se muestran dentro del espacio autenticado, después de conocer la empresa. Las fuentes son locales al dispositivo y no se descarga CSS arbitrario. El contraste de los botones y enlaces se adapta al color elegido. Las pruebas locales comprueban permisos y metadatos de Storage; la subida real requiere aplicar la migración y probar con una cuenta de Supabase.
+
+## Team & Access: invitaciones y roles
+
+Aplica `supabase/migrations/20261222000000_team_access.sql` después de las migraciones anteriores. No necesita una clave de servicio ni envío de correo. Crea las invitaciones y el historial de acceso; los miembros existentes conservan sus roles. El módulo exige MFA y valida los permisos en PostgreSQL. Solo los administradores pueden consultar el directorio de miembros, crear/revocar invitaciones y cambiar/eliminar acceso. Los operadores pueden consultar su propio rol y aceptar invitaciones a otras empresas.
+
+1. En **Team & Access → Invite a member**, escribe el correo y selecciona **Operator** o **Administrator**. El rol Administrator incluye administrar el acceso de los demás.
+2. Pulsa **Create invitation** y comparte el enlace mediante **Copy link**. Crear una invitación no envía correo automáticamente. Caduca en siete días; hay un máximo de 50 invitaciones activas por empresa. Para cambiar el rol de una invitación activa, revócala y crea otra.
+3. El destinatario abre el enlace, crea una cuenta o inicia sesión con el correo invitado, confirma su correo y completa Google Authenticator. Verá **Invitations for you** antes de crear una empresa, o dentro de **Team & Access** si ya pertenece a otra.
+4. Pulsa **Accept invitation**. El correo se comprueba contra el usuario verificado de Supabase; conocer el enlace o modificar los datos de la petición no permite aceptarla con otra identidad. La aceptación se puede reintentar sin duplicar miembros y nunca reemplaza un rol existente.
+5. En **Members**, usa **Make operator**, **Make administrator** o **Remove** y confirma el cambio. La empresa siempre debe conservar al menos un administrador. Eliminar a un miembro conserva sus registros anteriores y revoca las invitaciones pendientes de ese correo. Los permisos del servidor cambian inmediatamente; una pantalla ya abierta puede conservar datos cargados previamente hasta recargar.
+
+El selector **Switch workspace** aparece al pertenecer a varias empresas. **Recent access changes** muestra las últimas 50 acciones y la lista de invitaciones conserva hasta 100 entradas recientes. Los enlaces apuntan al dominio donde se crea la invitación: para compartirlos fuera de tu equipo usa un despliegue accesible, no `localhost`. Las pruebas ejecutan las migraciones en PostgreSQL local; queda por verificar la incorporación con dos cuentas reales después de aplicar la migración en Supabase.
 
 ## Verificación
 

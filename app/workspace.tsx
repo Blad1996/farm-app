@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Boxes, CalendarDays, CircleHelp,
-  Bell, Clock3, Download, Droplets, LayoutDashboard, Leaf, LogOut, Menu, Package, Palette, Plus, Search, ShoppingCart, Sprout, Tractor, Truck, Upload, Wallet, Warehouse, X } from 'lucide-react';
+  Bell, Clock3, Download, Droplets, LayoutDashboard, Leaf, LogOut, Menu, Package, Palette, Plus, Search, ShoppingCart, Sprout, Tractor, Truck, Upload, Users, Wallet, Warehouse, X } from 'lucide-react';
 import { applyDemoMovement, dashboard, day, daysFromNow, displayDate, emptyInventory, makeDemo, movementLabels,
   number, units, type Inventory, type MoveInput, type Movement, type MovementKind, type Product } from './inventory';
 import { supabase } from './supabase';
@@ -16,6 +16,7 @@ import FarmOperations from './farm-operations';
 import FarmAlertSummary from './farm-alert-summary';
 import type { FarmView } from './farm-types';
 import CompanyAppearanceSettings, { CompanyBrand, ThemeToggle, useCompanyAppearance } from './company-appearance';
+import TeamAccess, { MyInvitations } from './team-access';
 import { ProductPhotoDialog, ProductPhotoInput, ProductThumbnail, prepareProductPhoto, uploadProductPhoto, useProductPhotoUrls } from './product-photos';
 
 const navigation = [
@@ -32,6 +33,7 @@ const navigation = [
   { label: 'Vehicles & Machinery', icon: Tractor, id: 'assets' },
   { label: 'Notifications', icon: Bell, id: 'notifications' },
   { label: 'Company Appearance', icon: Palette, id: 'appearance' },
+  { label: 'Team & Access', icon: Users, id: 'team' },
 ] as const;
 type View = typeof navigation[number]['id'];
 type Modal = 'movement' | 'product' | 'warehouse' | 'supplier' | 'help';
@@ -44,6 +46,9 @@ export default function Workspace() {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [companyRevision, setCompanyRevision] = useState(0);
+  const preferredCompany = useRef('');
   const [data, setData] = useState<Inventory>(emptyInventory);
   const [view, setView] = useState<View>('overview');
   const [modal, setModal] = useState<Modal | null>(null);
@@ -61,6 +66,10 @@ export default function Workspace() {
   const companyAppearance = useCompanyAppearance(company?.id ?? null);
   const userId = session?.user.id;
   const farmView = ['crops', 'irrigation', 'seeds', 'expenses', 'assets', 'notifications'].includes(view);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('invitation')) setView('team');
+  }, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -95,11 +104,11 @@ export default function Workspace() {
     setData(emptyInventory);
     (async () => {
       try {
-        const { data: companies, error } = await client.from('companies').select('id,name').order('name').limit(1);
+        const { data: availableCompanies, error } = await client.from('companies').select('id,name').order('name').order('id');
         if (error) throw error;
-        const first = companies?.[0] ?? null;
+        const first = availableCompanies?.find(item => item.id === preferredCompany.current) ?? availableCompanies?.[0] ?? null;
         const inventory = first ? await loadCompany(first.id) : emptyInventory;
-        if (!cancelled) { setCompany(first); setData(inventory); }
+        if (!cancelled) { setCompanies(availableCompanies ?? []); setCompany(first); setData(inventory); }
       } catch {
         if (!cancelled) setLoadError('The workspace could not load. Check the database setup and reload the page.');
       } finally {
@@ -107,13 +116,20 @@ export default function Workspace() {
       }
     })();
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId, companyRevision]);
+
+  function refreshMembership(companyId?: string) {
+    preferredCompany.current = companyId ?? company?.id ?? '';
+    setModal(null); setImportOpen(false); setPhotoProduct(null); setMenuOpen(false); setQuery('');
+    setCompanyRevision(value => value + 1);
+  }
 
   async function createCompany(form: FormData) {
     const response = await supabase!.rpc('create_inventory_company', { p_name: field(form, 'name') });
     if (response.error) throw response.error;
     const newCompany = response.data as Company;
     setCompany(newCompany);
+    setCompanies([newCompany]);
     setData({ ...emptyInventory, name: newCompany.name });
   }
 
@@ -228,7 +244,8 @@ export default function Workspace() {
   if (supabase && !company) return <div className="auth-shell"><section className="auth-card"><Brand /><h1>Create a workspace</h1>
     <p>Set up your company to start recording inventory.</p><Form onSave={createCompany} action="Create workspace">
       <Field label="Company name" name="name" required maxLength={100} />
-    </Form><button className="text-button" onClick={() => void supabase?.auth.signOut()}>Sign out</button></section></div>;
+    </Form><button className="text-button" onClick={() => void supabase?.auth.signOut()}>Sign out</button></section>
+      <div className="onboarding-invitations"><MyInvitations onAccepted={id => refreshMembership(id)} /></div></div>;
 
   const headings = {
     overview: ['Inventory overview', 'Monitor stock, lots, and warehouse activity.'],
@@ -244,6 +261,7 @@ export default function Workspace() {
     assets: ['Vehicles & Machinery', 'Track assets, service history and maintenance dates.'],
     notifications: ['Notifications', 'Review farm reminders and notification preferences.'],
     appearance: ['Company Appearance', 'Personalize your company logo, colors, typography and theme.'],
+    team: ['Team & Access', 'Invite people and manage access to your company workspace.'],
   };
   const modalTitles = { movement: 'Record movement', product: 'Add product', warehouse: 'Add warehouse', supplier: 'Add supplier', help: 'Getting started' };
   const movementRows = data.movements.filter(move => {
@@ -256,6 +274,7 @@ export default function Workspace() {
     <aside className={`sidebar ${menuOpen ? 'is-open' : ''}`}>
       <CompanyBrand controller={companyAppearance} companyName={company?.name || data.name} />
       <div className="workspace-name"><div className="workspace-mark"><Warehouse size={17} /></div><div><strong>{data.name}</strong><span>{supabase ? 'Inventory workspace' : 'Sample data'}</span></div></div>
+      {companies.length > 1 && <label className="workspace-switch"><span>Switch workspace</span><select value={company?.id ?? ''} onChange={event => refreshMembership(event.target.value)}>{companies.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
       <nav aria-label="Workspace"><p className="nav-label">Workspace</p>{navigation.map(({ id, label, icon: Icon }) =>
         <button key={id} aria-current={view === id ? 'page' : undefined} className={view === id ? 'active' : ''} onClick={() => go(id)}><Icon size={19} />{label}</button>)}</nav>
       <div className="sidebar-footer"><ThemeToggle /><button onClick={() => open('help')}><CircleHelp size={18} />{supabase ? 'Getting started' : 'About this demo'}</button>
@@ -278,7 +297,7 @@ export default function Workspace() {
           <div className="actions">{view === 'inventory' && <>
             <button className="button secondary" onClick={() => setImportOpen(true)}><Upload size={17} />Import CSV</button>
             <button className="button secondary" onClick={downloadInventory}><Download size={17} />Export CSV</button></>}
-            {view !== 'purchases' && view !== 'appearance' && !farmView && <button className="button" onClick={() => open(view === 'inventory' ? 'product' : view === 'warehouses' ? 'warehouse' : view === 'suppliers' ? 'supplier' : 'movement')}>
+            {view !== 'purchases' && view !== 'appearance' && view !== 'team' && !farmView && <button className="button" onClick={() => open(view === 'inventory' ? 'product' : view === 'warehouses' ? 'warehouse' : view === 'suppliers' ? 'supplier' : 'movement')}>
               <Plus size={19} />{view === 'inventory' ? 'Add product' : view === 'warehouses' ? 'Add warehouse' : view === 'suppliers' ? 'Add supplier' : 'Record movement'}</button>}</div></header>
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" aria-label="Dismiss notice" onClick={() => setNotice('')}><X size={16} /></button></div>}
 
@@ -308,7 +327,8 @@ export default function Workspace() {
             <button className="button secondary small" onClick={() => go('movements')}>View all</button></div>
             <MovementTable data={data} rows={data.movements.slice(0, 5)} /></section>
         </>}
-        {view !== 'overview' && view !== 'appearance' && <div className="search"><Search size={18} /><input type="search" aria-label="Filter records" placeholder="Search records…" value={query} onChange={event => setQuery(event.target.value)} /></div>}
+        {view !== 'overview' && view !== 'appearance' && view !== 'team' && <div className="search"><Search size={18} /><input type="search" aria-label="Filter records" placeholder="Search records…" value={query} onChange={event => setQuery(event.target.value)} /></div>}
+        {view === 'team' && company && <TeamAccess key={company.id} companyId={company.id} currentUserId={userId ?? ''} onMembershipChanged={refreshMembership} />}
         {view === 'appearance' && <CompanyAppearanceSettings companyId={company?.id ?? null} companyName={company?.name || data.name} controller={companyAppearance} />}
         {farmView && <FarmOperations companyId={company?.id ?? null} inventory={data} view={view as FarmView} query={query} refreshInventory={async () => {
           if (company) setData(await loadCompany(company.id));
