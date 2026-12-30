@@ -5,6 +5,7 @@ import AcrevoBrand from './acrevo-brand';
 import PlatformPreview from './platform-preview';
 import HomeMotion from './home-motion';
 import FarmWorkflow from './farm-workflow';
+import EmailConfirmationRedirect from './email-confirmation-redirect';
 import styles from './landing.module.css';
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ const capabilities = [
 
 export default function Home() {
   return <HomeMotion>
+    <EmailConfirmationRedirect />
     <a className={styles.skipLink} href="#main">Skip to content</a>
     <header className={styles.header}>
       <div className={styles.navInner}>

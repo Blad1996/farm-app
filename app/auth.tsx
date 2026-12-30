@@ -5,8 +5,9 @@ import type { Session } from '@supabase/supabase-js';
 import { ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import AcrevoBrand from './acrevo-brand';
-import { supabase } from './supabase';
+import { supabase, takeEmailConfirmationReturn } from './supabase';
 import { accountConfirmationRedirect, authFeedback, type AuthAction } from './auth-feedback';
+import { checkEmailConfirmation, confirmationLoginPath, type ConfirmationOutcome, type EmailConfirmationReturn } from './email-confirmation';
 
 function AuthCard({ children }: { children: ReactNode }) {
   return <main className="auth-shell"><section className="auth-card">
@@ -14,7 +15,7 @@ function AuthCard({ children }: { children: ReactNode }) {
   </section></main>;
 }
 
-export function SignIn() {
+export function SignIn({ confirmation, onSignedIn }: { confirmation?: ConfirmationOutcome | null; onSignedIn?: () => void } = {}) {
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -50,7 +51,9 @@ export function SignIn() {
       if (response.error) {
         showFailure(response.error, register ? 'signup' : 'signin');
         if (['email_not_confirmed', 'email_exists', 'user_already_exists'].includes(response.error.code ?? '')) setVerificationEmail(credentials.email);
-      } else if (register && !response.data.session) {
+      } else if (!register) {
+        onSignedIn?.();
+      } else if (!response.data.session) {
         setVerificationEmail(credentials.email); setCooldown(60); element.reset();
         setMessage('Check your inbox and spam folder for a confirmation link. If this address can be registered, you will receive an email. Already have an account? Return to sign in.');
       }
@@ -68,6 +71,8 @@ export function SignIn() {
     finally { actionLock.current = false; setBusy(false); }
   }
   return <AuthCard><h1>{register ? 'Create your account' : 'Sign in'}</h1>
+    {!register && confirmation === 'confirmed' && <p className="notice" role="status">Email confirmed. Sign in with your email and password to continue.</p>}
+    {!register && confirmation && confirmation !== 'confirmed' && <p className="error" role="alert">We could not verify this confirmation link. It may have expired. Try signing in. If your email is still unconfirmed, request another confirmation email.</p>}
     <p>{register ? 'Create your account, confirm your email, then set up Google Authenticator.' : 'Sign in with your email and password, then enter your Google Authenticator code.'}</p>
     <form onSubmit={submit}><fieldset disabled={busy}>
       <label className="field"><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
@@ -171,12 +176,24 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [checkedToken, setCheckedToken] = useState('');
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const [confirmation, setConfirmation] = useState<ConfirmationOutcome | null>(null);
+  const confirmationReturn = useRef<EmailConfirmationReturn | null | undefined>(undefined);
+  const confirmationTask = useRef<Promise<ConfirmationOutcome> | null>(null);
   useEffect(() => {
     if (!supabase) { setReady(true); return; }
+    let cancelled = false;
+    if (confirmationReturn.current === undefined) confirmationReturn.current = takeEmailConfirmationReturn();
+    const callback = confirmationReturn.current;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession); setReady(true);
+      setSession(nextSession); if (!callback) setReady(true);
     });
-    return () => subscription.unsubscribe();
+    if (callback) {
+      // Remove credentials from the address bar while the verification runs.
+      window.history.replaceState(window.history.state, '', confirmationLoginPath(window.location.search));
+      confirmationTask.current ??= checkEmailConfirmation(supabase, callback);
+      void confirmationTask.current.then(outcome => { if (!cancelled) { setConfirmation(outcome); setReady(true); } });
+    }
+    return () => { cancelled = true; subscription.unsubscribe(); };
   }, []);
   const token = session?.access_token ?? '';
   useEffect(() => {
@@ -201,6 +218,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   if (!supabase) return <AuthCard><h1>Account access is not configured</h1><p>Connect Supabase to enable sign-in and two-step verification. Contact your administrator.</p></AuthCard>;
   if (!ready) return <AuthCard><p role="status">Checking your session…</p></AuthCard>;
+  if (confirmation) return <SignIn confirmation={confirmation} onSignedIn={() => setConfirmation(null)} />;
   if (!session) return <SignIn />;
   if (error) return <AuthCard><p role="alert">{error}</p><button className="button" onClick={() => setRevision(revision + 1)}>Try again</button></AuthCard>;
   if (checkedToken !== token) return <AuthCard><p role="status">Checking two-step verification…</p></AuthCard>;
