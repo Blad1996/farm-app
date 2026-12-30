@@ -50,7 +50,7 @@ function render(definition) {
   html = replaceOnce(html, 'Your fields, stock and everyday farm work.<br />One connected workspace.', security ? 'A notification about your account.<br />A little awareness goes a long way.' : 'One connected workspace.<br />Every acre, accounted for.');
   html = replaceOnce(html, 'Didn&rsquo;t create an Acrevo account? You can safely ignore this email.', definition.ignore || 'Recognize this change? No further action is needed.');
   html = replaceOnce(html, 'An account confirmation email. Keep this link private.', security ? 'An account security notification from Acrevo.' : definition.otp ? 'An account verification email. Keep your code private.' : 'An account email from Acrevo. Keep this link private.');
-  return html;
+  return html.replace(/[ \t]+$/gm, '');
 }
 
 const samples = { Email:'you@example.com', NewEmail:'new-address@example.com', OldEmail:'previous-address@example.com', Phone:'+1 416 555 0101', OldPhone:'+1 416 555 0100', Provider:'Google', FactorType:'totp', Token:'123456', ConfirmationURL:'#preview-only', SiteURL:'#preview-only' };
