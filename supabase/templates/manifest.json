@@ -1,0 +1,93 @@
+[
+  {
+    "id": "confirm-signup",
+    "name": "Confirm signup",
+    "key": "confirmation",
+    "group": "Authentication",
+    "subject": "Confirm your email | Acrevo"
+  },
+  {
+    "id": "invite-user",
+    "name": "Invite user",
+    "key": "invite",
+    "group": "Authentication",
+    "subject": "You are invited to Acrevo"
+  },
+  {
+    "id": "magic-link",
+    "name": "Magic link",
+    "key": "magic_link",
+    "group": "Authentication",
+    "subject": "Your sign-in link | Acrevo"
+  },
+  {
+    "id": "reset-password",
+    "name": "Reset password",
+    "key": "recovery",
+    "group": "Authentication",
+    "subject": "Reset your password | Acrevo"
+  },
+  {
+    "id": "change-email",
+    "name": "Change email address",
+    "key": "email_change",
+    "group": "Authentication",
+    "subject": "Confirm your email change | Acrevo"
+  },
+  {
+    "id": "reauthentication",
+    "name": "Reauthentication",
+    "key": "reauthentication",
+    "group": "Authentication",
+    "subject": "Your verification code | Acrevo"
+  },
+  {
+    "id": "password-changed",
+    "name": "Password changed",
+    "key": "password_changed_notification",
+    "group": "Security notification",
+    "subject": "Your password was changed | Acrevo"
+  },
+  {
+    "id": "email-changed",
+    "name": "Email address changed",
+    "key": "email_changed_notification",
+    "group": "Security notification",
+    "subject": "Your email address was changed | Acrevo"
+  },
+  {
+    "id": "phone-changed",
+    "name": "Phone number changed",
+    "key": "phone_changed_notification",
+    "group": "Security notification",
+    "subject": "Your phone number was changed | Acrevo"
+  },
+  {
+    "id": "sign-in-method-linked",
+    "name": "Sign-in method linked",
+    "key": "identity_linked_notification",
+    "group": "Security notification",
+    "subject": "A sign-in method was linked | Acrevo"
+  },
+  {
+    "id": "sign-in-method-removed",
+    "name": "Sign-in method removed",
+    "key": "identity_unlinked_notification",
+    "group": "Security notification",
+    "subject": "A sign-in method was removed | Acrevo"
+  },
+  {
+    "id": "verification-method-added",
+    "name": "Verification method added",
+    "key": "mfa_factor_enrolled_notification",
+    "group": "Security notification",
+    "subject": "A verification method was added | Acrevo"
+  },
+  {
+    "id": "verification-method-removed",
+    "name": "Verification method removed",
+    "key": "mfa_factor_unenrolled_notification",
+    "group": "Security notification",
+    "subject": "A verification method was removed | Acrevo"
+  }
+]

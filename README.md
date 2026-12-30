@@ -140,11 +140,13 @@ Para regenerar la misma versión del catálogo, ejecuta `node scripts/import-loc
 
 ## Brand identity
 
-The branded confirmation email is in `supabase/templates/confirm-signup.html`,
-with its subject and setup instructions alongside it. Copy it into Supabase's
-**Emails → Templates → Confirm signup** editor to activate it. Generate a sample
-preview with `node scripts/preview-confirmation-email.mjs`; the preview uses no
-real account or verification token and sends no email.
+The 13 branded authentication/security emails are in `supabase/templates/`,
+each with a subject file and installation instructions. Copy the matching HTML
+and subject into Supabase's **Emails → Templates** editor. Generate the entire
+preview catalogue with `node scripts/build-auth-email-templates.mjs`, then open
+`/email-preview/index.html`. The previews use fictional accounts and inactive
+links and send no email. Templates prepare email designs; they do not add
+password-reset, email-change or other missing account screens to the app.
 
 The public home includes section reveals, animated sample metrics, an optional
 preview tour and an interactive Plan / Record / Review workflow. The tour starts
