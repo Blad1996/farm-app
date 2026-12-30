@@ -140,6 +140,12 @@ Para regenerar la misma versión del catálogo, ejecuta `node scripts/import-loc
 
 ## Brand identity
 
+The branded confirmation email is in `supabase/templates/confirm-signup.html`,
+with its subject and setup instructions alongside it. Copy it into Supabase's
+**Emails → Templates → Confirm signup** editor to activate it. Generate a sample
+preview with `node scripts/preview-confirmation-email.mjs`; the preview uses no
+real account or verification token and sends no email.
+
 The public home includes section reveals, animated sample metrics, an optional
 preview tour and an interactive Plan / Record / Review workflow. The tour starts
 only on request and pauses when the preview or browser tab is hidden. The module
