@@ -24,6 +24,16 @@ Abre [http://localhost:3000](http://localhost:3000) para ver la página pública
 
 ## Recuperación y límites de seguridad
 
+### Diagnosticar errores al crear una cuenta
+
+El formulario distingue errores de contraseña, dirección inválida, registro deshabilitado, CAPTCHA, límites de correo/peticiones y fallos del servicio Auth. Muestra una referencia acotada del error, sin imprimir respuestas completas, contraseñas ni sesiones. Las contraseñas requieren al menos 12 caracteres y confirmación; el servidor puede exigir una política más estricta. Se bloquean envíos simultáneos y se impone una espera tras límites de intentos. Una espera para reenviar correo no impide iniciar sesión una vez confirmado.
+
+Después del registro, revisa Inbox y Spam. **Resend confirmation email** solicita otro enlace únicamente al pulsarlo y tiene una espera local de 60 segundos; los límites reales de Supabase pueden ser mayores. Las respuestas no confirman si una dirección ya existe. Los enlaces conservan una invitación válida de Team & Access y descartan otros parámetros.
+
+Si aparece `email_address_not_authorized`, configura SMTP personalizado en **Supabase Authentication → Email → SMTP Settings**. El proveedor predeterminado de Supabase restringe destinatarios y volumen; la conexión Gmail del módulo Notifications no configura el envío de Auth. Si aparece `over_email_send_rate_limit`, espera a que se restablezca el límite y revisa la configuración/límites de Auth. Ante `confirmation_email_failed` o `auth_server_error`, consulta los registros de Supabase Auth para distinguir SMTP, hooks, triggers o base de datos. Un error genérico anterior no basta para confirmar cuál ocurrió. Referencias: [errores de Auth](https://supabase.com/docs/guides/auth/debugging/error-codes) y [SMTP de Auth](https://supabase.com/docs/guides/auth/auth-smtp).
+
+Las pruebas de registro usan errores reales del SDK y datos simulados, sin crear usuarios ni enviar correos. La validación final requiere registrar y confirmar una cuenta real en el proyecto alojado.
+
 El QR y la clave TOTP solo aparecen durante la vinculación y no se guardan en los datos del inventario. Si se pierde el autenticador, el administrador debe verificar la identidad por un canal independiente antes de recuperar la cuenta desde Supabase. No existe un botón que omita el segundo factor. Define y prueba ese procedimiento antes de usar la app con datos reales.
 
 Las pruebas locales ejecutan las migraciones en PostgreSQL con identidades simuladas; no verifican la configuración de tu proyecto alojado ni el envío de correos ni la emisión real de códigos TOTP. Las sesiones del navegador se almacenan mediante el SDK de Supabase. No uses equipos compartidos sin cerrar sesión. La política CSP permite scripts inline para la hidratación de Next.js; no equivale a una política con nonces. Usa HTTPS en el despliegue. Ninguna revisión local garantiza la ausencia de vulnerabilidades.

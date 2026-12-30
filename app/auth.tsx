@@ -6,6 +6,7 @@ import { ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import AcrevoBrand from './acrevo-brand';
 import { supabase } from './supabase';
+import { accountConfirmationRedirect, authFeedback, type AuthAction } from './auth-feedback';
 
 function AuthCard({ children }: { children: ReactNode }) {
   return <main className="auth-shell"><section className="auth-card">
@@ -18,34 +19,68 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [reference, setReference] = useState('');
+  const [verificationEmail, setVerificationEmail] = useState('');
+  const [cooldown, setCooldown] = useState(0);
+  const [rateLimited, setRateLimited] = useState(false);
+  const actionLock = useRef(false);
+  useEffect(() => {
+    if (!cooldown) { setRateLimited(false); return; }
+    const timer = setTimeout(() => setCooldown(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+  function showFailure(failure: unknown, action: AuthAction) {
+    const feedback = authFeedback(failure, action);
+    setError(feedback.message); setReference(feedback.reference);
+    if (feedback.retryAfterSeconds) { setRateLimited(true); setCooldown(feedback.retryAfterSeconds); }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !supabase) return;
-    const form = new FormData(event.currentTarget);
-    setBusy(true); setError(''); setMessage('');
+    if (actionLock.current || (cooldown > 0 && (register || rateLimited)) || !supabase) return;
+    const element = event.currentTarget, form = new FormData(element);
+    const credentials = { email: String(form.get('email') ?? '').trim(), password: String(form.get('password') ?? '') };
+    setError(''); setMessage(''); setReference(''); setVerificationEmail('');
+    if (register && credentials.password.length < 12) { setError('Use at least 12 characters for your password.'); return; }
+    if (register && credentials.password !== String(form.get('confirmPassword') ?? '')) { setError('The passwords do not match. Enter the same password in both fields.'); return; }
+    actionLock.current = true; setBusy(true);
     try {
-      const credentials = { email: String(form.get('email') ?? '').trim(), password: String(form.get('password') ?? '') };
       const response = register
-        ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: `${window.location.origin}/login` } })
+        ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: accountConfirmationRedirect(window.location.origin, window.location.search) } })
         : await supabase.auth.signInWithPassword(credentials);
       if (response.error) {
-        setError(register ? 'Unable to create your account. Check your details or try signing in.' : 'Unable to sign in. Check your email, password, and email confirmation.');
+        showFailure(response.error, register ? 'signup' : 'signin');
+        if (['email_not_confirmed', 'email_exists', 'user_already_exists'].includes(response.error.code ?? '')) setVerificationEmail(credentials.email);
       } else if (register && !response.data.session) {
-        setMessage('Check your email to confirm your account, then return to sign in.');
+        setVerificationEmail(credentials.email); setCooldown(60); element.reset();
+        setMessage('Check your inbox and spam folder for a confirmation link. If this address can be registered, you will receive an email. Already have an account? Return to sign in.');
       }
-    } catch { setError('Unable to connect. Please try again.'); }
-    finally { setBusy(false); }
+    } catch (failure) { showFailure(failure, register ? 'signup' : 'signin'); }
+    finally { actionLock.current = false; setBusy(false); }
+  }
+  async function resendConfirmation() {
+    if (actionLock.current || cooldown || !supabase || !verificationEmail) return;
+    actionLock.current = true; setBusy(true); setError(''); setMessage(''); setReference('');
+    try {
+      const response = await supabase.auth.resend({ type: 'signup', email: verificationEmail, options: { emailRedirectTo: accountConfirmationRedirect(window.location.origin, window.location.search) } });
+      if (response.error) showFailure(response.error, 'resend');
+      else { setCooldown(60); setMessage('If this address has an account awaiting confirmation, a new link will be sent. Check your inbox and spam folder.'); }
+    } catch (failure) { showFailure(failure, 'resend'); }
+    finally { actionLock.current = false; setBusy(false); }
   }
   return <AuthCard><h1>{register ? 'Create your account' : 'Sign in'}</h1>
-    <p>Sign in with your email and password, then enter your Google Authenticator code.</p>
+    <p>{register ? 'Create your account, confirm your email, then set up Google Authenticator.' : 'Sign in with your email and password, then enter your Google Authenticator code.'}</p>
     <form onSubmit={submit}><fieldset disabled={busy}>
       <label className="field"><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label className="field"><span>Password</span><input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={register ? 12 : undefined} maxLength={128} /></label>
+      {register && <label className="field"><span>Confirm password</span><input name="confirmPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={128} /></label>}
       {register && <p>Use at least 12 characters and a password you do not use on other sites.</p>}
-      <div className="form-actions"><button className="button">{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button></div>
+      <div className="form-actions"><button className="button" disabled={busy || (cooldown > 0 && (register || rateLimited))} aria-busy={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button></div>
     </fieldset></form>
     {error && <p className="error" role="alert">{error}</p>}{message && <p role="status">{message}</p>}
-    <button className="text-button" disabled={busy} onClick={() => { setRegister(!register); setError(''); setMessage(''); }}>{register ? 'Already have an account? Sign in' : 'Create an account'}</button>
+    {reference && <p className="field-help">Error reference: <code>{reference}</code></p>}
+    {verificationEmail && <div><p>Confirmation email: <strong>{verificationEmail}</strong></p><button type="button" className="button secondary" disabled={busy || cooldown > 0} onClick={() => void resendConfirmation()}>Resend confirmation email</button></div>}
+    {cooldown > 0 && <p className="field-help">Please wait {cooldown} seconds before {rateLimited ? 'trying again' : 'requesting another confirmation email'}.</p>}
+    <button className="text-button" disabled={busy} onClick={() => { setRegister(!register); setError(''); setMessage(''); setReference(''); setVerificationEmail(''); }}>{register ? 'Already have an account? Sign in' : 'Create an account'}</button>
   </AuthCard>;
 }
 
